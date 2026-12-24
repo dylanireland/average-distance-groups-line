@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Optimal coalitions in average-distance hedonic games on the line are intervals"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  Points on a line are divided into at most k groups, and every point pays the average of its distances to the
+  other points of its group. In 2026 de la Haye, Lenzner, Soheil and Wunderlich conjectured that for k = 2 the
+  total cost is smallest for a division into intervals. This repository has a paper that proves this for every
+  k and two programs that check it on small cases. Not peer reviewed. The programs are under the MIT License.
+  The paper and the text are under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+keywords:
+  - hedonic game
+  - coalition formation
+  - one-dimensional clustering
+  - consecutive partition
+  - energy distance

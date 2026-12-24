@@ -1,0 +1,523 @@
+% Optimal coalitions in average-distance hedonic games on the line are intervals. Dylan Ireland, December 2026.
+% One file: the figure is TikZ and the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal coalitions in average-distance hedonic games on the line are intervals}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\setlength{\emergencystretch}{20pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\numberwithin{equation}{section}
+
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Optimal coalitions on the line are intervals]{Optimal coalitions in average-distance hedonic games on the line are intervals}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{91A12, 62H30, 05A18, 90C39}
+\keywords{hedonic game, coalition formation, average distance, one-dimensional clustering, consecutive partition, energy distance}
+
+\begin{document}
+
+\begin{abstract}
+We divide $n$ points on a line into at most $k$ groups, and every point pays the average of its distances to the other
+points of its group. A point that is alone pays nothing or, in a second variant, infinitely much. These are the
+average-distance hedonic games on the line of de la Haye, Lenzner, Soheil and Wunderlich (AAMAS 2026), who conjectured
+that for $k=2$ the total cost is smallest for a division into intervals. We prove this for every $k$ and in both variants.
+Some optimal division consists of intervals and keeps equal points together, and if the points are pairwise different, then
+every optimal division consists of intervals. The proof compares a given division into two groups with an explicit mixture
+of cuts of the line, which is at least as good for all distances between neighbors at once. It follows that an optimal
+division can be found in time $O(n\log n+kn)$ by dynamic programming. The statement also holds if the average includes the
+point itself, which is the cost of clustering by energy distance, but not if the points pay the average of the $s$th powers
+of the distances with $s<1$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The game}
+
+Runners who prepare for a marathon form training groups. Each of them wants to train with others of a similar pace, but
+there are coaches for at most $k$ groups. Which groups are best for the runners as a whole? De la Haye, Lenzner, Soheil and
+Wunderlich \cite{HLSW}, from whom we have this example, study the following game. Let $n$ agents have the values
+$v_1\le v_2\le\dots\le v_n$ on the real line. A \emph{division} is a partition of $\{1,\dots,n\}$ into nonempty groups. A
+member $i$ of a group $C$ with at least two members pays its average distance to the other members,
+\begin{equation}\label{eq:pay}
+  \frac1{|C|-1}\sum_{j\in C\setminus\{i\}}|v_i-v_j| .
+\end{equation}
+An agent that is alone in its group pays $0$ in the variant HIS (happy in isolation) and infinitely much in the variant
+UIS (unhappy in isolation). The \emph{cost} of a division is the sum of what all agents pay. Let $1\le k\le n$, and in UIS
+let $n\ge2$. A division is \emph{optimal} if it has the least cost among all divisions into at most $k$ groups. This cost
+is finite, because all agents may form a single group.
+
+For example, let five runners need $40$, $41$, $43$, $50$ and $52$ minutes for the same distance, and let $k=2$. In the
+groups $\{40,41,43\}$ and $\{50,52\}$ they pay $2$, $1.5$, $2.5$, $2$ and $2$ minutes, which is $10$ in total. All other
+divisions into at most two groups cost more.
+
+The variant HIS goes back to Milchtaich and Winter \cite{MW}. In the game the agents move from group to group, but here we are
+concerned with the optimal divisions only. A division is \emph{sorted} \cite{HLSW} if for all members $i$ and $j$ of a group, every
+agent whose value lies between $v_i$ and $v_j$ belongs to this group, too. We count the end points as between, so that in a sorted
+division agents with equal values are in the same group.
+
+\begin{conjecture}[{\cite[Conjecture 3.11]{HLSW}}]\label{conj:HLSW}
+For $k=2$ the optimal divisions are sorted, in both variants.
+\end{conjecture}
+
+This can mean that there is always a sorted optimal division, as in \cite[Table 1]{HLSW}, or that all optimal divisions are
+sorted, as in the introduction of \cite{HLSW}. We answer both.
+
+\subsection{What was known}
+
+The authors of \cite{HLSW} showed for some types of unsorted divisions into two groups that they are not better than the best
+sorted one, for example if the smaller group lies in one half of the agents \cite[Appendix C]{HLSW}. They also noted that the
+statement for $k=2$ implies the one for all $k$.
+
+Close relatives of the conjecture are false. If the sizes of the groups are prescribed, then for the values
+$1,1,2,2,2,2,2,3,3$ the best groups of $4$ and $5$ agents are $\{1,1,3,3\}$ and $\{2,2,2,2,2\}$ \cite[Lemma 2.4]{HLSW}. If
+every agent pays its largest distance, there need not be a sorted optimal division either \cite[Lemma 3.10]{HLSW}. If the agents pay
+the sum of the distances instead of the average, the best two groups for the values $0,1,1,1,2$ are $\{0,2\}$ and $\{1,1,1\}$. For
+this cost Boros and Hammer \cite{BH} proved that optimal groups are nested; see also \cite[Section 4.1]{HJ}. On the other hand, by a
+theorem of Fisher \cite{Fisher} there are always optimal groups that are intervals if the cost is the sum of the squared distances to
+the means of the groups.
+
+\subsection{Results}
+
+We call a division \emph{weakly sorted} if its groups can be numbered so that no member of a group has a larger value than a
+member of a later group. Every sorted division is weakly sorted, and for pairwise different values the converse is true. In
+general, a weakly sorted division may distribute agents with equal values among several groups.
+
+\begin{theorem}\label{thm:main}
+Let $1\le k\le n$.
+\begin{enumerate}
+\item[(a)] In both variants, some optimal division into at most $k$ groups is sorted.
+\item[(b)] In both variants, if the values are pairwise different, every optimal division into at most $k$ groups is sorted.
+\item[(c)] In HIS, for arbitrary values, every optimal division into at most $k$ groups is weakly sorted.
+\end{enumerate}
+\end{theorem}
+
+In UIS, part (c) is false. For the values $0,1,1,2$ and $k=2$ all divisions of finite cost have the cost $4$, and one of them
+has the groups $\{0,2\}$ and $\{1,1\}$. The authors of \cite{HLSW} leave open whether an optimal division can be found by dynamic
+programming if the conjecture is true. It can.
+
+\begin{theorem}\label{thm:algo}
+In both variants, an optimal division into at most $k$ groups can be found with $O(n\log n+kn)$ arithmetic operations and
+comparisons.
+\end{theorem}
+
+\subsection{The idea of the proof}\label{ssec:idea}
+
+For $1\le c\le n-1$ the \emph{cut} $c$ is the division into $\{1,\dots,c\}$ and $\{c+1,\dots,n\}$. The main step is to compare a
+division $(A,B)$ into two groups with the cuts. All costs are linear in the distances $v_{i+1}-v_i$ of neighboring agents. It
+depends on these distances which cut is better than $(A,B)$. But if the conjecture is true, then by linear programming duality
+some mixture of the cuts is at least as good as $(A,B)$ for every single distance. We find such a mixture. Let $x_i$ and $y_i$ be
+the parts of $A$ and $B$ that are among the agents $1,\dots,i$. Every run of places at which one of these increasing sequences is
+above the other gives one cut, and its weight is the height through which the sequences climb during the run
+(Figure~\ref{fig:runs}).
+
+\section{Costs by places}\label{sec:places}
+
+For $1\le i\le n-1$ let $d_i=v_{i+1}-v_i\ge0$. We think of $i$ as the \emph{place} between the agents $i$ and $i+1$. For integers
+$0\le a\le m$ with $m\ge1$ let
+\begin{equation}\label{eq:kappa}
+  \kappa_m(a)=\frac{a(m-a)}{m-1}\quad\text{if }m\ge2,\qquad \kappa_1(a)=0 .
+\end{equation}
+If $a_i$ of the $m\ge2$ members of a group are among the agents $1,\dots,i$, then $a_i(m-a_i)$ pairs of members have the place $i$
+between them. By \eqref{eq:pay} the distance of every pair is counted with the factor $2/(m-1)$. So the group costs
+$2\sum_id_i\kappa_m(a_i)$. In HIS this is also true for $m=1$.
+
+Let $(A,B)$ be a division into two groups with $m$ and $m'=n-m$ members, and let $a_i$ and $b_i$ be the numbers of members of $A$
+and of $B$ among the agents $1,\dots,i$, so that $a_i+b_i=i$. The \emph{saving} of $(A,B)$ at the place $i$, compared with a
+single group, is $E_i=\kappa_n(i)-\kappa_m(a_i)-\kappa_{m'}(b_i)$. In HIS, and in UIS if $m,m'\ge2$, the cost of $(A,B)$ is
+\begin{equation}\label{eq:cost}
+  2\sum_{i=1}^{n-1}d_i\bigl(\kappa_n(i)-E_i\bigr).
+\end{equation}
+Let $H_i(c)$ be the saving of the cut $c$ at the place $i$.
+
+\begin{lemma}\label{lem:H}
+Let $1\le i,c\le n-1$. Then
+\[
+  H_i(c)=\frac{i(i-1)(n-c)}{(c-1)(n-1)}\ \ (i<c),\qquad H_c(c)=\frac{c(n-c)}{n-1},\qquad
+  H_i(c)=\frac{(n-i)(n-i-1)c}{(n-c-1)(n-1)}\ \ (i>c).
+\]
+In particular $H_i(c)\ge0$, and $H_i(c)>0$ if $2\le i\le n-2$. If $2\le i\le c$, then
+$H_i(c)=\frac{i(i-1)}{c(c-1)}H_c(c)$.
+\end{lemma}
+
+\begin{proof}
+The place $c$ divides none of the two groups, so $H_c(c)=\kappa_n(c)$. If $i<c$, then only the first group is divided, and
+$H_i(c)=i(n-i)/(n-1)-i(c-i)/(c-1)$ is $i\,[(n-i)(c-1)-(c-i)(n-1)]/((c-1)(n-1))$, where the bracket is equal to $(i-1)(n-c)$. The
+case $i>c$ follows if we reverse the order of the agents, which replaces $i$ by $n-i$ and $c$ by $n-c$.
+\end{proof}
+
+\section{A mixture of cuts}\label{sec:mixture}
+
+Let $(A,B)$ be a division into two groups as above. For $0\le i\le n$ let $x_i=a_i/m$ and $y_i=b_i/m'$. Both sequences increase from
+$0$ to $1$, and in the step from $i$ to $i+1$ exactly one of them changes. A place $i$ has type $A$ if $x_i>y_i$ and type $B$ if
+$x_i<y_i$, and it is \emph{balanced} if $x_i=y_i$. A \emph{run} is a maximal set $\{p,p+1,\dots,q\}$ of consecutive places that all have
+type $A$ or all have type $B$. To every run we assign a cut $c$ and a weight $w$. If the run has type $A$, then $c=a_q+b_p$ and
+$w=x_q-y_p$. If it has type $B$, then $c=b_q+a_p$ and $w=y_q-x_p$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=9.2mm,y=31mm]
+  \fill[black!13] (1,0) -- (1,0.25) -- (2,0.25) -- (2,0.5) -- (5,0.5) -- (5,0.3333) -- (4,0.3333) -- (4,0.1667) -- (3,0.1667) -- (3,0) -- cycle;
+  \fill[black!13] (6,0.5) rectangle (7,0.6667);
+  \fill[black!13] (7,0.6667) -- (7,0.75) -- (8,0.75) -- (8,1) -- (10,1) -- (10,0.8333) -- (9,0.8333) -- (9,0.6667) -- cycle;
+  \draw[thick] (0.3,0) -- (1,0) -- (1,0.25) -- (2,0.25) -- (2,0.5) -- (7,0.5) -- (7,0.75) -- (8,0.75) -- (8,1) -- (10.7,1);
+  \draw[thick,densely dashed] (0.3,0) -- (3,0) -- (3,0.1667) -- (4,0.1667) -- (4,0.3333) -- (5,0.3333) -- (5,0.5) -- (6,0.5)
+    -- (6,0.6667) -- (9,0.6667) -- (9,0.8333) -- (10,0.8333) -- (10,1) -- (10.7,1);
+  \foreach \z in {2.5,6.5,8.5} {\draw[dotted,thick] (\z,-0.3) -- (\z,1.07);}
+  \foreach \i in {1,2,7,8} {\fill (\i,-0.12) circle[radius=2.6pt];}
+  \foreach \i in {3,4,5,6,9,10} {\draw (\i,-0.12) circle[radius=2.6pt];}
+  \foreach \i in {1,2,3,4,5,6,7,8,9,10} {\node[below] at (\i,-0.14) {\small $\i$};}
+  \draw (11.2,0) -- (11.2,1);
+  \foreach \h in {0,0.5,0.6667,1} {\draw (11.1,\h) -- (11.3,\h);}
+  \node[right] at (11.3,0.25) {cut $2$, weight $\frac12$};
+  \node[right] at (11.3,0.5833) {cut $6$, weight $\frac16$};
+  \node[right] at (11.3,0.8333) {cut $8$, weight $\frac13$};
+\end{tikzpicture}
+\caption{Ten agents, a group $A$ of four (filled circles) and a group $B$ of six. Between the agents $i$ and $i+1$ the solid line has
+the height $x_i$ and the dashed line the height $y_i$. The three runs are shaded, and the place $5$ is balanced. The first run
+$\{1,2,3,4\}$ has type $A$, its cut is $a_4+b_1=2$, and its weight is $x_4-y_1=\frac12$.}
+\label{fig:runs}
+\end{figure}
+
+\begin{lemma}\label{lem:weights}
+Every run satisfies $1\le c\le n-1$ and $w>0$, and the weights of all runs add up to $1$.
+\end{lemma}
+
+\begin{proof}
+For a run of type $A$ we have $w\ge x_p-y_p>0$. Moreover $x_q>y_q\ge0$ and $y_p<x_p\le1$, so $a_q\ge1$ and $b_p\le m'-1$. Hence
+$1\le c\le m+m'-1$. For type $B$ we exchange the names of the groups.
+
+To every run we assign the interval from $\min(x_p,y_p)$ to $\max(x_q,y_q)$, whose length is $w$. These intervals follow each other from
+$0$ to $1$ without gaps and overlaps. Indeed, exactly one of $x_1,y_1$ is $0$, and exactly one of $x_{n-1},y_{n-1}$ is $1$. So the places
+$1$ and $n-1$ are not balanced, the first interval begins at $0$, and the last one ends at $1$. Let a run $\{p,\dots,q\}$, of type $A$ say,
+be followed by another one. Since $q+1$ does not have type $A$, the agent $q+1$ belongs to $B$, and $y_{q+1}\ge x_{q+1}=x_q$. If $q+1$ is not
+balanced, the next run begins with $q+1$, and its interval begins at $x_{q+1}=x_q$. If $q+1$ is balanced, only one of the equal numbers
+$x_{q+1}$ and $y_{q+1}$ changes in the next step. So the next run begins with $q+2$, and its interval begins at the other number, which is
+still $x_q$.
+\end{proof}
+
+\begin{proposition}\label{prop:main}
+Let $i$ be a place.
+\begin{enumerate}
+\item[(a)] If $i$ is balanced, then $E_i\le0$.
+\item[(b)] If $i$ belongs to a run with the cut $c$ and the weight $w$, then $E_i\le w\,H_i(c)$.
+\item[(c)] If $i$ belongs to a run with the cut $1$ or $n-1$, and $m,m'\ge2$, then $E_i\le0$.
+\end{enumerate}
+\end{proposition}
+
+The proof is in the next section. For $1\le c\le n-1$ let $w_c$ be the sum of the weights of all runs with the cut $c$. In UIS we use only
+cuts of finite cost: if $m,m'\ge2$, then $n\ge4$, and in this variant we change $w_1$ and $w_{n-1}$ to $0$ and add their old values to
+$w_2$. Since all $H_i(c)$ are nonnegative, the proposition and Lemma~\ref{lem:weights} give in both variants
+\begin{equation}\label{eq:mixture}
+  \sum_{c=1}^{n-1}w_c=1\qquad\text{and}\qquad E_i\le\sum_{c=1}^{n-1}w_c\,H_i(c)\quad\text{for every place }i .
+\end{equation}
+By \eqref{eq:cost} the average of the costs of the cuts with the weights $w_c$ is at most the cost of $(A,B)$. So some cut is at least as good
+as $(A,B)$.
+
+A single cut is not enough in general. For $n=9$, $A=\{1,2,8,9\}$ and $B=\{3,\dots,7\}$ we have $E_2=E_7=\frac5{12}$, but
+$H_2(c)<\frac5{12}$ for $c\ge5$ and $H_7(c)<\frac5{12}$ for $c\le4$. Here our mixture has the cuts $2$ and $7$ with the weights $\frac12$.
+
+\section{Proof of Proposition~\ref{prop:main}}\label{sec:proof}
+
+For $0\le a\le m$ and $0\le b\le m'$ let $E(a,b)=\kappa_n(a+b)-\kappa_m(a)-\kappa_{m'}(b)$, so that $E_i=E(a_i,b_i)$.
+
+\begin{lemma}\label{lem:two}
+$\displaystyle E(a,b)\le\frac{mm'}{n-1}\Bigl(\frac am-\frac b{m'}\Bigr)^2$.
+\end{lemma}
+
+\begin{proof}
+If $m\ge2$, then $(n-1)/(m-1)\ge n/m$ and hence $(n-1)\kappa_m(a)\ge\frac nm\,a(m-a)$. For $m=1$ both sides are $0$. The same is true for
+$m'$ and $b$. Since $n=m+m'$, it follows that $(n-1)E(a,b)$ is at most
+\[
+  (a+b)(n-a-b)-\frac nm\,a(m-a)-\frac n{m'}\,b(m'-b)=\frac{m'}m\,a^2-2ab+\frac m{m'}\,b^2=mm'\Bigl(\frac am-\frac b{m'}\Bigr)^2. \qedhere
+\]
+\end{proof}
+
+This proves part (a) of the proposition. For part (b) let $i$ belong to a run $\{p,\dots,q\}$ with the cut $c$ and the weight $w$, of type
+$A$ without loss of generality. If we reverse the order of the agents and exchange the names of the groups, then $x_i$ and $y_i$ become the
+numbers $1-y_i$ and $1-x_i$ for the place $n-i$, the run becomes a run of type $A$ with the same weight and the cut $n-c$, and the savings do not
+change. So we may assume that $i\le c$. Let $\alpha=a_q$ and $\beta=b_p$. Then $c=\alpha+\beta$, $w=\frac\alpha m-\frac\beta{m'}$,
+$a_i\le\alpha$ and $b_i\ge\beta$.
+
+Let $\lambda_m(a)=a-\kappa_m(a)$. This is $a(a-1)/(m-1)$ for $m\ge2$, and $\lambda_1(a)=a$. Then
+\begin{equation}\label{eq:lambda}
+  E(a,b)=\lambda_m(a)+\lambda_{m'}(b)-\lambda_n(a+b).
+\end{equation}
+We use twice that for $m,m'\ge2$, $0\le a\le m$ and $1\le b\le m'$
+\begin{equation}\label{eq:chain}
+  \frac am\ge\frac b{m'}\quad\text{implies}\quad\frac a{m-1}\ge\frac am\ge\frac b{m'}\ge\frac{b-1}{m'-1},
+\end{equation}
+where the first inequality in the chain is strict if $a\ge1$.
+
+\smallskip
+\emph{Step 1: $E(a_i,b_i)\le E(i-\beta,\beta)$.} We go from $(a_i,b_i)$ to $(i-\beta,\beta)$ in $b_i-\beta$ steps from $(a,b)$ to
+$(a+1,b-1)$. Before every step $a/m\ge b/m'$, because this is true at the beginning. Also $b\ge1$ and
+$a+1\le i-\beta\le c-\beta=\alpha\le m$. If $m,m'\ge2$, then \eqref{eq:lambda} and \eqref{eq:chain} give
+\begin{equation}\label{eq:shift}
+  E(a+1,b-1)-E(a,b)=\frac{2a}{m-1}-\frac{2(b-1)}{m'-1}\ge0 .
+\end{equation}
+The other cases do not occur. If $m=1$, then $a=0$, but $a/m\ge b/m'>0$. If $m'=1$, then $b=1$ and $a/m\ge1$, but $a+1\le m$.
+
+\smallskip
+\emph{Step 2: if $i\ge2$, then $E(i-\beta,\beta)\le\frac{i(i-1)}{c(c-1)}E(\alpha,\beta)$.} It is enough to show that
+\[
+  \frac{E(a,\beta)}{j(j-1)}\le\frac{E(a+1,\beta)}{(j+1)j}\qquad\text{for every integer $a$ with $i-\beta\le a<\alpha$, where }j=a+\beta .
+\]
+We have $j\ge i\ge2$, $a+1\le m$ and $a/m\ge a_i/m>b_i/m'\ge\beta/m'$. In particular $a\ge1$ and $m\ge2$. Since
+$\lambda_n(j)/(j(j-1))=1/(n-1)$ does not depend on $j$, we may replace $E(a,\beta)$ by $\Lambda(a)=\lambda_m(a)+\lambda_{m'}(\beta)$. As
+$\Lambda(a+1)-\Lambda(a)=2a/(m-1)$, the claim $(j+1)\Lambda(a)\le(j-1)\Lambda(a+1)$ says that $\Lambda(a)\le a(j-1)/(m-1)$, that is,
+$\lambda_{m'}(\beta)\le a\beta/(m-1)$. For $\beta=0$ this is clear. For $\beta\ge1$ the case $m'=1$ is impossible, because then $a/m>1$. So
+$\lambda_{m'}(\beta)=\beta(\beta-1)/(m'-1)$, and the claim follows from \eqref{eq:chain}.
+
+\smallskip
+\emph{Step 3: $E(\alpha,\beta)\le w\,H_c(c)$.} We have $c\ge\alpha$ and $n-c=(m-\alpha)+(m'-\beta)\ge m'-\beta$. With $\xi=\alpha/m$ and
+$\eta=\beta/m'$ this gives
+\begin{equation}\label{eq:corner}
+  c(n-c)\ge mm'\,\xi(1-\eta)=mm'\bigl(\xi-\eta+\eta(1-\xi)\bigr)\ge mm'w .
+\end{equation}
+So $E(\alpha,\beta)\le mm'w^2/(n-1)\le w\,c(n-c)/(n-1)=w\,H_c(c)$ by Lemma~\ref{lem:two}.
+
+\smallskip
+If $i\ge2$, the three steps and Lemma~\ref{lem:H} give $E_i\le\frac{i(i-1)}{c(c-1)}\,w\,H_c(c)=w\,H_i(c)$. If $i=1$, then $p=1$, and
+$a_1=1$ and $b_1=0=\beta$ because the place $1$ has type $A$. For $c=1$ we have $\alpha=1$, and $E_1=E(\alpha,\beta)\le w\,H_1(1)$ by
+Step 3. For $c\ge2$ we have $m\ge\alpha=c\ge2$, and \eqref{eq:lambda} gives $E_1=E(1,0)=0\le w\,H_1(c)$. This proves part (b).
+
+For part (c) we may assume by symmetry that the run has type $A$ and the cut $1$. Then $a_q+b_p=1$ and $a_q\ge1$, so $a_q=1$. Since the
+place $i$ has type $A$, we get $a_i=1$ and $b_i=i-1$, and $x_i>y_i$ says that $(i-1)m<m'$. By \eqref{eq:lambda} we have
+$E_i=\lambda_{m'}(i-1)-\lambda_n(i)=(i-1)\bigl(\frac{i-2}{m'-1}-\frac i{n-1}\bigr)$. This is $0$ for $i=1$. For $i\ge2$ it is at most $0$ if
+$(i-2)(n-1)\le i(m'-1)$, that is, if $im\le2(n-1)$. And indeed $im=(i-1)m+m<m'+m=n$. \qed
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:theorem}
+
+\begin{lemma}\label{lem:optimal}
+Let $(A,B)$ be a division into two groups that is optimal for $k=2$. In HIS it is weakly sorted. In UIS it is sorted if the values
+are pairwise different.
+\end{lemma}
+
+\begin{proof}
+\emph{First case: $d_i>0$ for some $i$ with $2\le i\le n-2$.} The cuts with the weights in \eqref{eq:mixture} cost on average at most as much
+as $(A,B)$. Since $(A,B)$ is optimal, there is equality, and \eqref{eq:cost} and \eqref{eq:mixture} show that
+\begin{equation}\label{eq:equal}
+  E_i=\sum_{c=1}^{n-1}w_c\,H_i(c)\qquad\text{for every place $i$ with $d_i>0$.}
+\end{equation}
+Take such an $i$ with $2\le i\le n-2$. By Lemma~\ref{lem:H} all $H_i(c)$ are positive, so $E_i>0$. By Proposition~\ref{prop:main} the place $i$
+belongs to a run with a cut $c$ and a weight $w$, where $2\le c\le n-2$ in UIS, and $E_i\le w\,H_i(c)$. So \eqref{eq:equal} leaves no weight for
+other runs. Hence there is only one run, and $w=1$. It contains the places $1$ and $n-1$, which are not balanced, and so it contains all places.
+Let its type be $A$. Then $w=1$ means that $\alpha=a_{n-1}=m$ and $\beta=b_1=0$, so $c=m$.
+
+We claim that $a_i=\min(i,m)$. Let $i\le m$; the case $i>m$ follows by reversing the order. If $a_i<i$, then $b_i\ge1>\beta$, and Step 1 above
+begins with a step from $(a_i,b_i)$. As $a_i\ge1$, this step is strict by \eqref{eq:chain} and \eqref{eq:shift}. So $E_i<w\,H_i(c)$, a
+contradiction. The claim is also true for $i=1$ and $i=n-1$, because these places have type $A$. So $(A,B)$ and the cut $m$ have the same numbers
+$a_i$ at all places with $d_i>0$. Hence the members of $A$ have the values $v_1,\dots,v_m$ and those of $B$ the values $v_{m+1},\dots,v_n$, and
+$(A,B)$ is weakly sorted.
+
+\emph{Second case: $d_i=0$ for all $i$ with $2\le i\le n-2$.} In UIS there are at least four agents, so the values are not pairwise different.
+Consider HIS. If $n=2$, or if $d_1=0$ or $d_{n-1}=0$, then every division into two groups is weakly sorted. Otherwise, by \eqref{eq:kappa}, the place
+$1$ contributes $2d_1$ to the cost unless the agent $1$ is alone, the place $n-1$ contributes $2d_{n-1}$ unless the agent $n$ is alone, and the other
+places contribute nothing. Since the cut $1$ costs only $2d_{n-1}$, one of the agents $1$ and $n$ is alone in $(A,B)$, and $(A,B)$ is a cut.
+\end{proof}
+
+\begin{lemma}\label{lem:equal}
+For every division of finite cost whose groups consist of consecutive agents there is a sorted division that has at most as many
+groups and does not cost more.
+\end{lemma}
+
+\begin{proof}
+If a value $v$ occurs in more than one group, it occurs in two neighboring groups. Let $l$ members of the left one have smaller values, let $r$ members
+of the right one have larger values, and let $s\ge2$ members of the two groups together have the value $v$. Let $f(j)$ be the cost of the two groups
+in HIS if $j$ of these $s$ agents belong to the left group and $s-j$ to the right one, for $0\le j\le s$. In the left group only the distances after its
+first $l$ members count. The one after $i\le l$ members counts with the factor $2\kappa_{l+j}(i)$, where
+$\kappa_{l+j}(i)=i-\frac{i(i-1)}{l+j-1}$ if $l+j\ge2$, and $\kappa_1(1)=0$. So the cost of the left group is a nondecreasing concave function of $j$. By
+symmetry the cost of the right group is a nonincreasing concave function of $j$. Hence $f$ is concave, and $f(j)\ge\min(f(0),f(s))$. In HIS we can
+therefore move all agents with the value $v$ to one of the two groups.
+
+In UIS we can do the same if $l\ne1$ and $r\ne1$, because then no agent is left alone. If $l=1$, then the cost of the left group is the same for all
+$j\ge1$, because $\kappa_{1+j}(1)=1$. So $f(j)\ge f(s)$, and if $r\ne1$, we move all agents with the value $v$ to the left. The case $r=1$, $l\ne1$ is
+symmetric. If $l=r=1$, we unite the two groups. This does not change the cost, because $\kappa_{s+2}(1)=\kappa_{s+2}(s+1)=1$.
+
+Each such change makes the number of groups with the value $v$ smaller and this number for the other values not larger, and the groups still consist of
+consecutive agents. So after finitely many changes every value occurs in only one group, and the division is sorted.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Any two groups of an optimal division form an optimal division of their union into at most two groups, since otherwise we could replace them and
+get a cheaper division into at most $k$ groups. So in HIS, and in UIS if the values are pairwise different, Lemma~\ref{lem:optimal} shows that of any
+two groups one has no value that is larger than a value of the other. We number the groups by their smallest values, and by their largest values if
+the smallest ones are equal. Then no value of a group is larger than a value of a later group. This proves (b) and (c).
+
+For (a) we replace $v_i$ by $v_i+\varepsilon i$ with $\varepsilon>0$. The new values are pairwise different and have the same order. By (b) some division
+into groups of consecutive agents is optimal for them. There are only finitely many divisions, so one of them has this property for arbitrarily small
+$\varepsilon$. Since finite costs depend continuously on the values, it is optimal for the values $v_i$, too, and (a) follows from Lemma~\ref{lem:equal}.
+\end{proof}
+
+\section{The algorithm}\label{sec:algo}
+
+By Theorem~\ref{thm:main}(a) it is enough to consider groups of consecutive agents. For $0\le i<j\le n$ let $C(i,j)$ be the cost of the group
+$\{i+1,\dots,j\}$. For $j-i\ge2$ this is $\frac2{j-i-1}\sum_{t=i+1}^j(2t-i-j-1)v_t$. If we know the partial sums of the numbers $v_t$ and $tv_t$, every
+$C(i,j)$ takes a constant number of operations. The cost of a group does not depend on the other groups. So the least cost $F_l(j)$ of a division of
+the agents $1,\dots,j$ into at most $l$ such groups satisfies $F_1(j)=C(0,j)$ and
+\begin{equation}\label{eq:dp}
+  F_l(j)=\min\Bigl(F_{l-1}(j),\,\min_{1\le i<j}\bigl(F_{l-1}(i)+C(i,j)\bigr)\Bigr)\qquad(l\ge2).
+\end{equation}
+This gives an optimal division with $O(kn^2)$ operations after sorting. For the better bound in Theorem~\ref{thm:algo} we need an inequality.
+
+\begin{lemma}\label{lem:monge}
+$C(a,c)+C(b,d)\le C(a,d)+C(b,c)$ for $0\le a\le b<c\le d\le n$.
+\end{lemma}
+
+\begin{proof}
+In HIS we compare the two sides place by place. For real $\mu,\nu\ge1$ let $K(\mu,\nu)=\mu\nu/(\mu+\nu-1)$, which is $\kappa_{\mu+\nu}(\mu)$ for
+integers. The derivatives $\partial K/\partial\nu=\mu(\mu-1)/(\mu+\nu-1)^2$ and
+$\partial^2K/\partial\mu\,\partial\nu=(\mu\nu+(\mu-1)(\nu-1))/(\mu+\nu-1)^3$ are not negative. For a place $t$ with $b<t<c$ the claim is
+$K(t-a,c-t)+K(t-b,d-t)\le K(t-a,d-t)+K(t-b,c-t)$, and for $a<t\le b$ it is $K(t-a,c-t)\le K(t-a,d-t)$. The case $c\le t<d$ is symmetric. If $a=b$ or
+$c=d$, the two sides are equal. Otherwise both groups on the left side have at least two members. So the inequality is also true in UIS.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:algo}]
+For fixed $l$ let $M(j,i)=F_{l-1}(i)+C(i,j)$ for $i<j$ and $M(j,i)=\infty$ for $i\ge j$. By Lemma~\ref{lem:monge} we have
+$M(c,a)+M(d,b)\le M(c,b)+M(d,a)$ for $a<b$ and $c<d$. So if $M(c,a)>M(c,b)$, then $M(c,b)$ and $M(d,b)$ are finite, and $M(d,a)>M(d,b)$. For matrices with
+this property the algorithm of Aggarwal, Klawe, Moran, Shor and Wilber \cite{SMAWK} finds the minima of all rows with $O(n)$ operations. We use it for
+$l=2,\dots,k$, as it is done for $k$-means on a line \cite{GLMNSS}, and then follow the minima back from $F_k(n)$.
+\end{proof}
+
+\section{Other ways to pay, and questions}\label{sec:other}
+
+\subsection{The average over the whole group}
+
+Suppose that each of the $m$ members of a group pays $\frac1m$ times the sum of its distances to the members, so that it counts itself, too, and pays
+$0$ if it is alone. Up to a factor $2$, this is the cost of clustering by energy distance \cite{LR,FRV}. For two groups on a line,
+\cite[Appendix]{FRV} gives an algorithm that finds the best cut. It is not proved there that no other division is better, and we did not find a proof
+elsewhere.
+
+\begin{proposition}\label{prop:whole}
+Theorem~\ref{thm:main}(a) and (c) are true for this cost as well.
+\end{proposition}
+
+\begin{proof}
+Now $\kappa_m(a)=a(m-a)/m$ for all $m\ge1$, and the computation in the proof of Lemma~\ref{lem:two} becomes the identity
+$E_i=\frac{mm'}n(x_i-y_i)^2$. So $E_i=0$ at balanced places, and $H_i(c)=\frac{c(n-c)}n\cdot\frac{i^2}{c^2}$ if $i\le c$. We take the same runs, cuts and
+weights. If $i\le c$ belongs to a run of type $A$, then $a_i=i-b_i$ and $b_i\ge\beta$ give
+\[
+  0<\frac{x_i-y_i}i=\frac1m-\frac{b_i}i\Bigl(\frac1m+\frac1{m'}\Bigr)\le\frac1m-\frac\beta c\Bigl(\frac1m+\frac1{m'}\Bigr)=\frac wc,
+\]
+and $E_i\le\frac{mm'w^2}n\cdot\frac{i^2}{c^2}\le w\,H_i(c)$ by \eqref{eq:corner}. By symmetry this proves \eqref{eq:mixture}. Since all $H_i(c)$ are positive, the
+first case in the proof of Lemma~\ref{lem:optimal} now covers all places with $d_i>0$, and for $w=1$ and $\beta=0$ equality above means that $b_i=0$. In
+Lemma~\ref{lem:equal}, $\kappa_{l+j}(i)=i-\frac{i^2}{l+j}$ is again nondecreasing and concave in $j$. For (a) we exchange agents with equal values in a
+weakly sorted optimal division, so that its groups consist of consecutive agents, and apply this lemma.
+\end{proof}
+
+If groups with one agent are forbidden, this is false: for the values $0,5,5,6,6,12$ the best two groups are then $\{0,12\}$ and $\{5,5,6,6\}$.
+
+\subsection{Powers of the distances}
+
+Let $s>0$, and let the members of a group pay the average of $|v_i-v_j|^s$ over the other members $j$. For $s=1$ this is our game.
+
+\begin{proposition}\label{prop:powers}
+For $0<s<1$ there are values for which no optimal division into at most two groups is weakly sorted, in both variants.
+\end{proposition}
+
+\begin{proof}
+Choose $r$ with $2^s<2-\frac1r$. Then $r\ge2$. Let $r$ agents have the value $0$, $r$ agents the value $2$, and $t\ge2$ agents the value $1$. If the
+agents with the value $1$ form one group and the others the second group, the cost is $2^{s+1}r^2/(2r-1)$, which is less than $2r$ and does not
+depend on $t$. Consider a weakly sorted division into at most two groups. One of its groups contains at least $t/2$ agents with the value $1$. It also
+contains all agents with the value $0$ or all agents with the value $2$, because otherwise agents with the values $0$ and $2$ are together in the
+other group. So the cost is at least $2r\frac t2/(r+\frac t2-1)$, which tends to $2r$ for $t\to\infty$.
+\end{proof}
+
+\begin{question}
+Is there a sorted optimal division for every exponent $s>1$?
+\end{question}
+
+For $k=2$ a search through $300{,}000$ random rows of $4$ to $11$ integers and nine exponents between $1.1$ and $6$ found no counterexample in either
+variant. For $s=2$ and the average over the whole group the answer is yes by the theorem of Fisher.
+
+\subsection{Trees and the plane}
+
+Let the agents sit at the nodes of a tree with edges of given lengths. A path gives our game. The costs are still sums over the edges.
+
+\begin{question}
+For agents on a tree and $k=2$, is there always an optimal division such that the subtrees spanned by the two groups have at most one node in
+common?
+\end{question}
+
+A search through two million random trees with at most $12$ agents found no counterexample in either variant. For the average over the whole group
+there are counterexamples.
+
+In the plane, optimal groups need not be separated by a line. Let six agents sit at the corners of a regular hexagon with radius $1$ and six at its
+center (different points close to the center work as well). In HIS the best two groups are the corners and the center. They cost
+$\frac15(24+12\sqrt3)\approx8.957$, and all other divisions into at most two groups cost at least $\frac15(38+4\sqrt3)\approx8.986$. In UIS the corners
+of an equilateral triangle and two agents at its center are enough.
+
+\begin{question}
+Can an optimal division into two groups be found in polynomial time for agents in the plane?
+\end{question}
+
+\section{Programs}\label{sec:programs}
+
+Two Python programs accompany this paper as ancillary files, \file{verify.py} and \file{second\_check.py}. They need no other packages, share no code and
+run for less than a minute each. They compare all divisions for more than two thousand rows of values, check \eqref{eq:mixture} for all divisions of up
+to $12$ agents into two groups, and test the steps in Section~\ref{sec:proof}, the algorithm, Propositions~\ref{prop:whole} and~\ref{prop:powers}, the
+examples, and small samples for the first two questions. The proofs do not use any computation.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full responsibility for the
+contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{SMAWK}
+A. Aggarwal, M. M. Klawe, S. Moran, P. Shor, and R. Wilber, Geometric applications of a matrix-searching algorithm,
+\href{https://doi.org/10.1007/BF01840359}{\emph{Algorithmica} \textbf{2} (1987), 195-208}.
+
+\bibitem{BH}
+E. Boros and P. L. Hammer, On clustering problems with connected optima in Euclidean spaces,
+\href{https://doi.org/10.1016/0012-365X(89)90080-0}{\emph{Discrete Math.} \textbf{75} (1989), 81-88}.
+
+\bibitem{Fisher}
+W. D. Fisher, On grouping for maximum homogeneity, \href{https://doi.org/10.1080/01621459.1958.10501479}{\emph{J. Amer. Statist. Assoc.} \textbf{53}
+(1958), 789-798}.
+
+\bibitem{FRV}
+G. Fran\c{c}a, M. L. Rizzo, and J. T. Vogelstein, Kernel $k$-groups via Hartigan's method, \emph{IEEE Trans. Pattern Anal. Mach. Intell.} \textbf{43}
+(2021), 4411-4425. \href{https://arxiv.org/abs/1710.09859}{arXiv:1710.09859}.
+
+\bibitem{GLMNSS}
+A. Gr{\o}nlund, K. G. Larsen, A. Mathiasen, J. S. Nielsen, S. Schneider, and M. Song, Fast exact $k$-means, $k$-medians and Bregman divergence
+clustering in 1D, preprint, 2017. \href{https://arxiv.org/abs/1701.07204}{arXiv:1701.07204}.
+
+\bibitem{HLSW}
+M. de la Haye, P. Lenzner, F. Soheil, and M. Wunderlich, Metric hedonic games on the line, in: \emph{Proceedings of the 25th International Conference
+on Autonomous Agents and Multiagent Systems (AAMAS 2026)}, \href{https://doi.org/10.65109/CJCT2898}{doi:10.65109/CJCT2898}. We quote the numbers of
+\href{https://arxiv.org/abs/2602.05888v2}{arXiv:2602.05888v2}.
+
+\bibitem{HJ}
+P. Hansen and B. Jaumard, Cluster analysis and mathematical programming, \href{https://doi.org/10.1007/BF02614317}{\emph{Math. Program.} \textbf{79}
+(1997), 191-215}.
+
+\bibitem{LR}
+S. Li and M. L. Rizzo, $K$-groups: a generalization of $k$-means clustering, preprint, 2017.
+\href{https://arxiv.org/abs/1711.04359}{arXiv:1711.04359}.
+
+\bibitem{MW}
+I. Milchtaich and E. Winter, Stability and segregation in group formation, \href{https://doi.org/10.1006/game.2001.0878}{\emph{Games Econom. Behav.}
+\textbf{38} (2002), 318-346}.
+
+\end{thebibliography}
+
+\end{document}
