@@ -64,7 +64,7 @@ ten seconds:
 
     python3 second_check.py
 
-Both programs run on GitHub after every change. They only cover small cases. That the statement holds for every
+They only cover small cases. That the statement holds for every
 row of numbers rests on the proof, which does not use them.
 
 ## What stays open
