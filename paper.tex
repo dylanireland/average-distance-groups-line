@@ -436,15 +436,24 @@ Choose $r$ with $2^s<2-\frac1r$. Then $r\ge2$. Let $r$ agents have the value $0$
 agents with the value $1$ form one group and the others the second group, the cost is $2^{s+1}r^2/(2r-1)$, which is less than $2r$ and does not
 depend on $t$. Consider a weakly sorted division into at most two groups. One of its groups contains at least $t/2$ agents with the value $1$. It also
 contains all agents with the value $0$ or all agents with the value $2$, because otherwise agents with the values $0$ and $2$ are together in the
-other group. So the cost is at least $2r\frac t2/(r+\frac t2-1)$, which tends to $2r$ for $t\to\infty$.
+other group. Let this group contain $j\ge t/2$ agents with the value $1$, all agents with the value $0$, say, and $u\ge0$ agents with the
+value $2$. It costs $2(rj+ju+2^sru)/(r+j+u-1)\ge2rj/(r+j-1)$, because $(j+2^sr)(r+j-1)\ge rj$, and $rj/(r+j-1)$ does not decrease in $j$.
+So the cost is at least $2r\frac t2/(r+\frac t2-1)$, which tends to $2r$ for $t\to\infty$. Hence for large $t$ no weakly sorted division is
+optimal.
 \end{proof}
 
+For $s>1$ we ask for weakly sorted divisions only, because in UIS it can be necessary to separate equal values: for the values $0,1,1,2$ and $k=2$
+the groups $\{0,1\}$ and $\{1,2\}$ cost $4$, all agents together cost $\frac23(4+2^s)>4$, and every other division costs $2^{s+1}$ or infinitely much.
+
 \begin{question}
-Is there a sorted optimal division for every exponent $s>1$?
+Is there a weakly sorted optimal division for every exponent $s>1$?
 \end{question}
 
-For $k=2$ a search through $300{,}000$ random rows of $4$ to $11$ integers and nine exponents between $1.1$ and $6$ found no counterexample in either
-variant. For $s=2$ and the average over the whole group the answer is yes by the theorem of Fisher.
+For $s=2$ the answer is yes, and it follows from a theorem of Boros and Hwang \cite{BHw} on groups of prescribed sizes. Give a group of $m\ge2$ agents
+the weight $\frac1{m-1}$ and a group of one agent the weight $1$. Then two groups of sizes $m,m'$ with weights $w,w'$ satisfy $|wm-w'm'|\le w+w'$, which is
+their condition (15). So for pairwise different values every optimal division is sorted, and for equal values we move the values apart
+a little and take a limit. If the average includes the agent itself, the answer for $s=2$ is yes by the theorem of Fisher. For $k=2$ a search through
+$300{,}000$ random rows of $4$ to $11$ integers and nine exponents between $1.1$ and $6$ found no counterexample in either variant.
 
 \subsection{Trees and the plane}
 
@@ -488,6 +497,10 @@ A. Aggarwal, M. M. Klawe, S. Moran, P. Shor, and R. Wilber, Geometric applicatio
 \bibitem{BH}
 E. Boros and P. L. Hammer, On clustering problems with connected optima in Euclidean spaces,
 \href{https://doi.org/10.1016/0012-365X(89)90080-0}{\emph{Discrete Math.} \textbf{75} (1989), 81-88}.
+
+\bibitem{BHw}
+E. Boros and F. K. Hwang, Optimality of nested partitions and its application to cluster analysis, \emph{SIAM J. Optim.} \textbf{6} (1996),
+1153-1162.
 
 \bibitem{Fisher}
 W. D. Fisher, On grouping for maximum homogeneity, \href{https://doi.org/10.1080/01621459.1958.10501479}{\emph{J. Amer. Statist. Assoc.} \textbf{53}

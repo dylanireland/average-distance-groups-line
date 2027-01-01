@@ -69,8 +69,10 @@ row of numbers rests on the proof, which does not use them.
 
 ## What stays open
 
-- Everybody pays the average of a power of the differences, for example of their squares or cubes. For powers
-  below 1 the statement is false, for powers above 1 no counterexample is known.
+- Everybody pays the average of a power of the differences, for example of their cubes. For powers below 1 the
+  statement is false. For powers above 1 no example is known in which every best division mixes high and low.
+  For squares there is none, by a theorem of Boros and Hwang from 1996 [6]. But if nobody may be alone, equal
+  numbers sometimes have to be separated: for 0 1 1 2 and a power above 1 the best two groups are 0 1 and 1 2.
 - The people sit in a tree instead of on a line. Two million random examples agree with the natural guess.
 - Points in the plane. There the best groups can lie inside each other, and it is not known how to find them
   quickly.
@@ -100,6 +102,8 @@ How the work was made is stated in the Acknowledgments of the paper.
 5. G. França, M. L. Rizzo and J. T. Vogelstein, [Kernel k-groups via Hartigan's
    method](https://arxiv.org/abs/1710.09859), *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43
    (2021), 4411-4425.
+6. E. Boros and F. K. Hwang, Optimality of nested partitions and its application to cluster analysis, *SIAM Journal
+   on Optimization* 6 (1996), 1153-1162.
 
 The paper has the full list of references.
 
